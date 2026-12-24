@@ -64,7 +64,9 @@ def make_ctex(png: bytes) -> bytes:
         0, 0, 0,
     )
     image = struct.pack("<IHHII", CTEX_DATA_FORMAT_PNG, width, height, 0, image_format)
-    image += struct.pack("<I", len(png)) + png
+    # Godot's lossless unpacker (ImageLoaderPNG::unpack_mem_png) requires this tag before the PNG data.
+    payload = b"PNG " + png
+    image += struct.pack("<I", len(payload)) + payload
     return header + image
 
 
